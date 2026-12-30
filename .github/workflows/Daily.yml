@@ -1,0 +1,25 @@
+name: Albana daily reading
+on:
+  schedule:
+    - cron: "5 11 * * 1-5"      # 16:35 IST, after the Indian market closes
+  workflow_dispatch: {}          # lets you run it by hand from the Actions tab
+permissions:
+  contents: write
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Read the day
+        env:
+          SOURCE_API: https://stockscopes-api.onrender.com
+          ALBANA_FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+        run: python -m albana.daily
+      - name: Save to the repo
+        run: |
+          git config user.name "albana-bot"
+          git config user.email "albana-bot@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || (git commit -m "Daily reading $(date -u +%F)" && git push)
