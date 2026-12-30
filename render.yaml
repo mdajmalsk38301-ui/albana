@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: albana-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --timeout 60
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: ALBANA_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: https://www.stockscopes.in,https://app.stockscopes.in,https://stockscopes.in
