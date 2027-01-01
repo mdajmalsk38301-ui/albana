@@ -98,6 +98,13 @@ class T(unittest.TestCase):
         import app as A; A._rk["d"] = None; c = A.app.test_client()
         j = c.post("/v1/holdings", json={"holdings": hold}).get_json(); self.assertEqual(j["holdings_count"], 3)
         self.assertEqual(c.post("/v1/holdings", json={"holdings": []}).status_code, 400)
+    def test_personalities(self):
+        from albana import personalities as P
+        s = {"momentum": 40, "quality": 80, "value": 70, "safety": 60}; self.assertEqual(P.label(s), ["quality_on_sale"])
+        self.assertEqual(P.label({"momentum": 80, "quality": 20, "value": 50, "safety": 50}), ["momentum_without_substance"])
+        self.assertEqual(P.label({"momentum": 50, "quality": None, "value": 50, "safety": 50}), [])
+        R = {"date": "d", "stocks": {"A": {"rank": 1, "overall": 70, **s, "sector": "X"}}}
+        b = P.build(R); self.assertEqual(sum(t["count"] for t in b["types"]), 1); self.assertEqual(P.of(R, "A")["labels"][0]["name"], "Quality on sale"); self.assertIsNone(P.of(R, "Z"))
     def test_drafts(self):
         from albana import rank, drafts
         for d in range(1, 4): rank.save(rank.build(*mk(d, 80), f"2026-12-0{d}"))
