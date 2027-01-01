@@ -1,7 +1,7 @@
 """Albana 40 Chor API. Reads the files the daily job commits to this repo, so it needs no database."""
 import json, os, time
 from flask import Flask, jsonify, request, abort
-from albana import memory, portfolio, rank, drafts
+from albana import memory, portfolio, rank, drafts, personalities
 
 app = Flask(__name__)
 KEY = os.environ.get("ALBANA_KEY", "")                      # set the same value in the website's admin so only it can call
@@ -129,6 +129,16 @@ def r_draft():
         return jsonify(draft=json.load(open(os.path.join(dd, pick)))) if pick else (jsonify(error="No weekly draft saved yet"), 404)
     d = drafts.market_wrap(R) if t == "wrap" else drafts.sector_focus(R, request.args.get("name", "")) if t == "sector" else drafts.stock_explainer(R, request.args.get("symbol", "")) if t == "stock" else None
     return jsonify(draft=d) if d else (jsonify(error="Nothing found for that request"), 404)
+
+@app.get("/v1/personalities")
+def r_personalities():
+    R = ranks()
+    return jsonify(personalities.build(R)) if R else (jsonify(error="No ranking saved yet"), 503)
+
+@app.get("/v1/personality/<sym>")
+def r_personality(sym):
+    R = ranks(); d = personalities.of(R, sym.upper()) if R else None
+    return jsonify(d) if d else (jsonify(error="Not found"), 404)
 
 @app.get("/v1/sectors")
 def r_secs():
